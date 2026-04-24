@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<h2>Massage Chair</h2>
+
+<button onclick="pay(10,20)">10 min - ₹20</button>
+<button onclick="pay(20,35)">20 min - ₹35</button>
+<button onclick="pay(30,50)">30 min - ₹50</button>
+
+<script>
+async function pay(minutes, amount) {
+
+  const res = await fetch('http://localhost:3000/api/create-order', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      chair_id: "C01",
+      minutes,
+      amount
+    })
+  });
+
+  const order = await res.json();
+
+  const options = {
+    key: "YOUR_KEY",
+    amount: order.amount,
+    currency: "INR",
+    order_id: order.id,
+
+    handler: async function (response) {
+
+      await fetch('http://localhost:3000/api/verify', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          ...response,
+          chair_id: "C01",
+          minutes
+        })
+      });
+
+      alert("Payment Success");
+    }
+  };
+
+  new Razorpay(options).open();
+}
+</script>
+
+</body>
+</html>
